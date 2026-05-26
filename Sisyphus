@@ -319,54 +319,7 @@
   <div class="animation-wrap" role="img" aria-label="Animation of Sisyphus rolling a boulder up a hill, only for it to roll back down">
     <div class="animation-label" aria-hidden="true">The eternal struggle</div>
     <div class="scene">
-      <svg id="scene-svg" viewBox="0 0 780 160" xmlns="http://www.w3.org/2000/svg" width="100%" height="160" aria-hidden="true" style="display:block;">
-        <defs>
-          <clipPath id="sceneClip">
-            <rect x="0" y="0" width="780" height="160"/>
-          </clipPath>
-        </defs>
-
-        <!-- Sky gradient substitute (flat) -->
-        <rect x="0" y="0" width="780" height="160" fill="#e8f5f6"/>
-
-        <!-- Stars/dots far background -->
-        <circle cx="60" cy="20" r="1.2" fill="#b2dfe3" opacity="0.7"/>
-        <circle cx="150" cy="12" r="1" fill="#b2dfe3" opacity="0.6"/>
-        <circle cx="300" cy="18" r="1.5" fill="#b2dfe3" opacity="0.5"/>
-        <circle cx="500" cy="10" r="1" fill="#b2dfe3" opacity="0.6"/>
-        <circle cx="680" cy="22" r="1.2" fill="#b2dfe3" opacity="0.5"/>
-        <circle cx="730" cy="8" r="1" fill="#b2dfe3" opacity="0.7"/>
-
-        <!-- Hill shape -->
-        <path d="M0,155 L160,155 Q200,155 390,60 Q580,155 780,155 Z" fill="#0F7F86" opacity="0.18"/>
-        <path d="M0,155 L200,155 Q250,150 390,68 Q530,150 780,155 L780,160 L0,160 Z" fill="#054347" opacity="0.13"/>
-        <!-- Ground -->
-        <rect x="0" y="153" width="780" height="7" fill="#0F7F86" opacity="0.25"/>
-
-        <!-- Sisyphus figure group — animated along the hill path -->
-        <g id="sisyphus-group">
-          <!-- Body -->
-          <rect id="sis-body" x="-8" y="-28" width="10" height="16" rx="3" fill="#054347"/>
-          <!-- Head -->
-          <circle id="sis-head" cx="-3" cy="-34" r="6" fill="#6DC4B5"/>
-          <!-- Arms (pushing up toward boulder) -->
-          <line id="sis-arm1" x1="-8" y1="-22" x2="-18" y2="-30" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
-          <line id="sis-arm2" x1="2" y1="-22" x2="-10" y2="-32" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
-          <!-- Legs -->
-          <line id="sis-leg1" x1="-6" y1="-12" x2="-10" y2="0" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
-          <line id="sis-leg2" x1="-2" y1="-12" x2="2" y2="0" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
-          <!-- Boulder -->
-          <circle id="boulder" cx="-22" cy="-36" r="12" fill="#0F7F86" opacity="0.85"/>
-          <circle cx="-22" cy="-36" r="12" fill="none" stroke="#054347" stroke-width="1.5" opacity="0.3"/>
-          <!-- Boulder texture lines -->
-          <line x1="-28" y1="-42" x2="-16" y2="-30" stroke="#054347" stroke-width="1" opacity="0.2" stroke-linecap="round"/>
-          <line x1="-30" y1="-34" x2="-22" y2="-46" stroke="#054347" stroke-width="1" opacity="0.15" stroke-linecap="round"/>
-        </g>
-
-        <!-- Sun (static) -->
-        <circle cx="700" cy="30" r="18" fill="#6DC4B5" opacity="0.55"/>
-        <circle cx="700" cy="30" r="13" fill="#e8f5f6" opacity="0.4"/>
-      </svg>
+      <canvas id="sisyphus-canvas" width="780" height="160" aria-hidden="true" style="display:block;width:100%;height:auto;border-radius:8px;"></canvas>
     </div>
   </div>
 
@@ -522,74 +475,255 @@
   }
 
   /* ── Sisyphus animation ── */
-  (function() {
-    var svg = document.getElementById('scene-svg');
-    var group = document.getElementById('sisyphus-group');
-    var W = 780, hillPeakX = 390, hillPeakY = 60;
+  (function () {
+    var canvas = document.getElementById('sisyphus-canvas');
+    var ctx    = canvas.getContext('2d');
+    var W = 780, H = 160;
 
-    // Hill path: from bottom-left (x=160,y=155) up to peak (390,60) then down to (620,155)
-    // We animate Sisyphus along the ascending left side
-    var startX = 160, startY = 155;
-    var endX = 390, endY = 60;
+    /* Hill: quadratic through (160,155), (390,60), (620,155) */
+    var PX = 390, PY = 60;
+    var A  = (155 - PY) / Math.pow(160 - PX, 2);
+    function hy(x)  { return A * Math.pow(x - PX, 2) + PY; }
+    function hsl(x) { return 2 * A * (x - PX); }
 
-    var t = 0;
-    var direction = 1; // 1 = ascending, -1 = descending
-    var speed = 0.003;
-    var pauseTimer = 0;
-    var pausing = false;
+    /* Sisyphus travels x: 178 → 377 */
+    var X0 = 178, X1 = 377;
+    function tx(t) { return X0 + t * (X1 - X0); }
 
-    function hillY(x) {
-      // Quadratic hill: passes through (160,155), (390,60), (620,155)
-      // y = a(x-390)^2 + 60
-      var a = (155 - 60) / Math.pow(160 - 390, 2);
-      return a * Math.pow(x - 390, 2) + 60;
+    /* State */
+    var t = 0, phase = 'up', pauseLeft = 0;
+    var bAngle = 0, prevFx = tx(0);
+    var BR = 14; /* boulder radius */
+    var dust = [];
+
+    /* Physics speeds */
+    function upSpd()   { return 0.0022; }
+    function downSpd() { return 0.0035 + (1 - t) * 0.005; }
+
+    /* ── Background ── */
+    function drawBg() {
+      var sg = ctx.createLinearGradient(0, 0, 0, H);
+      sg.addColorStop(0,    '#0b2224');
+      sg.addColorStop(0.55, '#164a4f');
+      sg.addColorStop(1,    '#1c6870');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, W, H);
+
+      /* Stars */
+      [[55,11],[148,7],[308,17],[492,9],[677,14],[718,5],[410,27],[225,4],[560,22],[100,28]].forEach(function(s) {
+        var g = ctx.createRadialGradient(s[0],s[1],0, s[0],s[1],3);
+        g.addColorStop(0,'rgba(255,255,255,0.92)');
+        g.addColorStop(1,'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(s[0],s[1],3,0,Math.PI*2); ctx.fill();
+      });
+
+      /* Crescent moon */
+      ctx.beginPath(); ctx.arc(695,24,15,0,Math.PI*2);
+      ctx.fillStyle = 'rgba(232,245,246,0.88)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(703,19,13,0,Math.PI*2);
+      ctx.fillStyle = '#0b2224'; ctx.fill();
     }
 
-    function hillSlope(x) {
-      var a = (155 - 60) / Math.pow(160 - 390, 2);
-      return 2 * a * (x - 390); // dy/dx
+    /* ── Hill ── */
+    function drawHill() {
+      var hg = ctx.createLinearGradient(0,PY,0,H);
+      hg.addColorStop(0,   '#054347');
+      hg.addColorStop(0.7, '#043c40');
+      hg.addColorStop(1,   '#02282b');
+      ctx.beginPath();
+      ctx.moveTo(0,H);
+      for (var x=0; x<=W; x+=2) ctx.lineTo(x, hy(x));
+      ctx.lineTo(W,H); ctx.closePath();
+      ctx.fillStyle = hg; ctx.fill();
+
+      /* Silhouette edge */
+      ctx.beginPath();
+      for (var x2=0; x2<=W; x2+=2) ctx.lineTo(x2, hy(x2));
+      ctx.strokeStyle = 'rgba(109,196,181,0.45)';
+      ctx.lineWidth = 1.5; ctx.stroke();
+
+      /* Surface pebbles */
+      ctx.fillStyle = 'rgba(15,127,134,0.22)';
+      [[210,128],[268,118],[332,100],[372,90],[418,89],[462,100],[512,114],[557,125]].forEach(function(r) {
+        if (r[1] > hy(r[0]) + 3) {
+          ctx.beginPath();
+          ctx.ellipse(r[0],r[1],5,2.5,0,0,Math.PI*2);
+          ctx.fill();
+        }
+      });
     }
 
-    function animate() {
-      if (pausing) {
-        pauseTimer--;
-        if (pauseTimer <= 0) { pausing = false; direction = -1; }
-        requestAnimationFrame(animate);
-        return;
-      }
+    /* ── Boulder ── */
+    function drawBoulder(bx, by, angle) {
+      ctx.save();
+      ctx.translate(bx, by);
 
-      t += speed * direction;
+      /* Shadow */
+      ctx.beginPath();
+      ctx.ellipse(2, BR+3, BR*0.75, 4, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
 
-      if (t >= 1) {
-        t = 1;
-        pausing = true;
-        pauseTimer = 60;
-        requestAnimationFrame(animate);
-        return;
-      }
-      if (t <= 0) {
-        t = 0;
-        direction = 1;
-      }
+      ctx.rotate(angle);
 
-      // x goes from 185 (near base) to 375 (near summit)
-      var x = 185 + t * (375 - 185);
-      var y = hillY(x);
-      var slope = hillSlope(x);
-      var angle = Math.atan(slope) * (180 / Math.PI);
+      /* Radial gradient: light upper-left */
+      var bg = ctx.createRadialGradient(-BR*0.3,-BR*0.35,1, 0,0,BR);
+      bg.addColorStop(0,    '#5bbec8');
+      bg.addColorStop(0.4,  '#0e7880');
+      bg.addColorStop(0.78, '#065660');
+      bg.addColorStop(1,    '#022d30');
+      ctx.beginPath(); ctx.arc(0,0,BR,0,Math.PI*2);
+      ctx.fillStyle = bg; ctx.fill();
 
-      group.setAttribute('transform', 'translate(' + x + ',' + y + ') rotate(' + angle + ')');
+      /* Crack lines (rotate with boulder) */
+      ctx.strokeStyle = 'rgba(2,45,48,0.55)';
+      ctx.lineWidth = 1; ctx.lineCap = 'round';
+      [[-6,-4,2,5],[3,-9,0,1],[-10,2,-3,8],[1,4,7,-3],[-4,6,4,10]].forEach(function(l) {
+        ctx.beginPath(); ctx.moveTo(l[0],l[1]); ctx.lineTo(l[2],l[3]); ctx.stroke();
+      });
 
-      // Flip figure slightly on descent
-      if (direction === -1) {
-        group.setAttribute('transform', 'translate(' + x + ',' + y + ') rotate(' + angle + ') scale(-1,1)');
-      }
+      /* Specular */
+      ctx.beginPath();
+      ctx.arc(-BR*0.25,-BR*0.28, BR*0.28,0,Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fill();
 
-      requestAnimationFrame(animate);
+      ctx.restore();
     }
 
-    group.setAttribute('transform', 'translate(185,155)');
-    requestAnimationFrame(animate);
+    /* ── Figure ── */
+    function drawFigure(fx, fy, slope, ascending) {
+      var tilt = Math.atan(slope);
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(tilt);
+      if (!ascending) ctx.scale(-1,1);
+
+      var skin  = '#6DC4B5';
+      var cloth = '#054347';
+      var dark  = '#022d30';
+
+      var hipX = ascending ? -1 : 0;
+      var hipY = -26;
+      var shX  = ascending ? hipX - 14 : hipX - 2;
+      var shY  = hipY - 20;
+
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+      /* Legs */
+      ctx.lineWidth = 4.5; ctx.strokeStyle = cloth;
+      if (ascending) {
+        ctx.beginPath(); ctx.moveTo(hipX+4,hipY);
+        ctx.quadraticCurveTo(hipX+9,hipY+10, 7,0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hipX-3,hipY);
+        ctx.quadraticCurveTo(hipX-12,hipY+8, -7,0); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(hipX+3,hipY);
+        ctx.quadraticCurveTo(hipX+7,hipY+10, 9,0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hipX-3,hipY);
+        ctx.quadraticCurveTo(hipX-7,hipY+10, -9,0); ctx.stroke();
+      }
+
+      /* Torso */
+      ctx.lineWidth = 5.5; ctx.strokeStyle = cloth;
+      ctx.beginPath(); ctx.moveTo(hipX,hipY); ctx.lineTo(shX,shY); ctx.stroke();
+
+      /* Arms */
+      ctx.lineWidth = 3.5; ctx.strokeStyle = skin;
+      if (ascending) {
+        ctx.beginPath(); ctx.moveTo(shX+2,shY+1);
+        ctx.quadraticCurveTo(shX-7,shY-9, shX-17,shY-16); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(shX+5,shY+3);
+        ctx.quadraticCurveTo(shX-3,shY-7, shX-13,shY-15); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(shX,shY+1);
+        ctx.quadraticCurveTo(shX+9,shY+12, shX+11,shY+22); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(shX+4,shY+1);
+        ctx.quadraticCurveTo(shX-5,shY+11, shX-4,shY+22); ctx.stroke();
+      }
+
+      /* Head */
+      var hx = shX + (ascending ? -4 : 2);
+      var hy2 = shY - 9;
+      ctx.lineWidth = 3; ctx.strokeStyle = skin;
+      ctx.beginPath(); ctx.moveTo(shX,shY); ctx.lineTo(hx,hy2+3); ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx,hy2,7.5,0,Math.PI*2);
+      ctx.fillStyle = skin; ctx.fill();
+      ctx.strokeStyle = dark; ctx.lineWidth = 0.8; ctx.stroke();
+      ctx.beginPath(); ctx.arc(ascending ? hx-4 : hx+4, hy2-1, 1.5,0,Math.PI*2);
+      ctx.fillStyle = dark; ctx.fill();
+
+      ctx.restore();
+    }
+
+    /* ── Dust ── */
+    function spawnDust(x, y) {
+      var prob = phase==='up' ? 0.14 : phase==='down' ? 0.22 : 0;
+      if (Math.random() > prob) return;
+      var n = phase==='down' ? 3 : 2;
+      for (var i=0; i<n; i++) {
+        dust.push({
+          x: x+(Math.random()-0.5)*12, y: y+(Math.random()-0.5)*3,
+          vx: phase==='up' ? (Math.random()-0.7)*1.5 : (Math.random()-0.3)*2.5,
+          vy: -(Math.random()*1.8+0.3),
+          r: Math.random()*2.5+0.8, life: 0.7+Math.random()*0.5
+        });
+      }
+    }
+    function drawDust() {
+      dust = dust.filter(function(p){ return p.life>0; });
+      dust.forEach(function(p) {
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.05; p.life-=0.02;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle='rgba(109,196,181,'+(p.life*0.32)+')'; ctx.fill();
+      });
+    }
+
+    /* ── Main loop ── */
+    function frame() {
+      ctx.clearRect(0,0,W,H);
+      drawBg(); drawHill(); drawDust();
+
+      var fx  = tx(t);
+      var fy  = hy(fx);
+      var sl  = hsl(fx);
+      var ang = Math.atan(sl);
+      var asc = (phase==='up' || phase==='pause');
+
+      /* Boulder position */
+      var bx, by;
+      if (asc) {
+        bx = fx - Math.cos(ang)*20;
+        by = fy - Math.sin(ang)*20 - BR - 1;
+      } else {
+        /* Boulder has escaped — ahead downhill of Sisyphus */
+        var et = Math.max(0, t-0.18);
+        var ex = tx(et);
+        bx = ex+10; by = hy(ex)-BR-2;
+      }
+
+      /* Rolling angle: arc-length formula Δθ = Δx / r */
+      bAngle += (fx - prevFx) / BR;
+      prevFx = fx;
+
+      drawBoulder(bx, by, bAngle);
+      drawFigure(fx, fy, sl, asc);
+      spawnDust(fx, fy);
+
+      /* State machine */
+      if (phase==='up') {
+        t += upSpd();
+        if (t>=1) { t=1; phase='pause'; pauseLeft=90; }
+      } else if (phase==='pause') {
+        if (--pauseLeft<=0) phase='down';
+      } else {
+        t -= downSpd();
+        if (t<=0) { t=0; phase='up'; }
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    requestAnimationFrame(frame);
   })();
 </script>
 
