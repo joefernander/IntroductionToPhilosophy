@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examining the Myth of Sisyphus — USG eCampus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: #1a1a1a;
+      background: #ffffff;
+    }
+
+    /* ── Skip link ── */
+    .skip-link {
+      position: absolute;
+      top: -40px;
+      left: 0;
+      background: #0F7F86;
+      color: #fff;
+      padding: 8px 16px;
+      z-index: 100;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      text-decoration: none;
+      border-radius: 0 0 4px 0;
+    }
+    .skip-link:focus { top: 0; }
+
+    /* ── Header ── */
+    header {
+      background: #0F7F86;
+      padding: 1.5rem 2rem 1.25rem;
+    }
+    .eyebrow {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.75);
+      margin-bottom: 0.35rem;
+    }
+    .header-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .header-module {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 0.15rem;
+    }
+
+    /* ── Body ── */
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 2rem 3rem;
+    }
+
+    .unit-badge {
+      display: inline-block;
+      background: #e8f5f6;
+      color: #054347;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 100px;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.03em;
+    }
+
+    h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 0.6rem;
+      line-height: 1.3;
+    }
+
+    .intro {
+      color: #4a5568;
+      font-size: 15px;
+      line-height: 1.75;
+      margin-bottom: 1.25rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 2px solid #e8f5f6;
+      margin: 0 0 2rem;
+    }
+
+    /* ── Animation container ── */
+    .animation-wrap {
+      background: #e8f5f6;
+      border-radius: 12px;
+      padding: 1rem 1.5rem 0.75rem;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+    .animation-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #054347;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+    .scene {
+      position: relative;
+      width: 100%;
+      height: 160px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      margin-bottom: 2rem;
+    }
+    .tab-list {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid #d0d8db;
+      margin-bottom: 0;
+      list-style: none;
+    }
+    .tab-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      padding: 0.65rem 1.25rem;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn:hover { color: #0F7F86; }
+    .tab-btn[aria-selected="true"] {
+      color: #0F7F86;
+      border-bottom-color: #0F7F86;
+    }
+    .tab-btn:focus-visible {
+      outline: 3px solid #0F7F86;
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+    .tab-panel {
+      display: none;
+      padding: 1.5rem 0 0.5rem;
+      animation: fadeIn 0.2s ease;
+    }
+    .tab-panel[aria-hidden="false"] { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tab-panel h2 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #054347;
+      margin-bottom: 0.75rem;
+    }
+    .tab-panel p { margin-bottom: 1rem; color: #1a1a1a; font-size: 15px; }
+    .tab-panel p:last-child { margin-bottom: 0; }
+
+    .callout {
+      background: #e8f5f6;
+      border-left: 4px solid #0F7F86;
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-size: 15px;
+      color: #054347;
+      font-style: italic;
+    }
+
+    /* ── Scenario ── */
+    .scenario-section {
+      background: #f7fafa;
+      border: 1.5px solid #d0d8db;
+      border-radius: 12px;
+      padding: 1.75rem;
+      margin-top: 2.5rem;
+    }
+    .scenario-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0F7F86;
+      margin-bottom: 0.5rem;
+    }
+    .scenario-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 0.75rem;
+    }
+    .scenario-prompt {
+      font-size: 15px;
+      color: #1a1a1a;
+      margin-bottom: 1.25rem;
+      line-height: 1.75;
+    }
+    .scenario-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .choice-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #054347;
+      background: #ffffff;
+      border: 1.5px solid #6DC4B5;
+      border-radius: 8px;
+      padding: 0.85rem 1.15rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      line-height: 1.5;
+    }
+    .choice-btn:hover { background: #e8f5f6; border-color: #0F7F86; }
+    .choice-btn:focus-visible { outline: 3px solid #0F7F86; outline-offset: 2px; }
+    .choice-btn:disabled { cursor: default; }
+    .choice-btn.selected { background: #e8f5f6; border-color: #0F7F86; color: #054347; }
+
+    .feedback-box {
+      display: none;
+      margin-top: 1.25rem;
+      padding: 1.1rem 1.25rem;
+      border-radius: 8px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .feedback-box.visible { display: block; }
+    .feedback-box.response-a { background: #e8f5f6; border-left: 4px solid #0F7F86; color: #054347; }
+    .feedback-box.response-b { background: #e8f5f6; border-left: 4px solid #6DC4B5; color: #054347; }
+    .feedback-box.response-c { background: #e8f5f6; border-left: 4px solid #0F7F86; color: #054347; }
+    .feedback-box.response-d { background: #fff3cd; border-left: 4px solid #e6ac00; color: #5a4200; }
+
+    .feedback-title {
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .reset-btn {
+      margin-top: 1rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0F7F86;
+      background: none;
+      border: 1.5px solid #0F7F86;
+      border-radius: 6px;
+      padding: 6px 16px;
+      cursor: pointer;
+      display: none;
+    }
+    .reset-btn:focus-visible { outline: 3px solid #0F7F86; outline-offset: 2px; }
+    .reset-btn.visible { display: inline-block; }
+
+    /* ── Footer ── */
+    footer {
+      background: #0F7F86;
+      padding: 1.1rem 2rem;
+      text-align: center;
+    }
+    .footer-copy {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 2px;
+    }
+    .footer-updated {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+    }
+  </style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<header role="banner">
+  <div class="eyebrow">Introduction to Philosophy</div>
+  <div class="header-module">Module 7: Absurdism</div>
+  <div class="header-title">Examining the Myth of Sisyphus</div>
+</header>
+
+<main id="main-content">
+
+  <span class="unit-badge">Module 7 · Absurdism</span>
+  <h1>Examining the Myth of Sisyphus</h1>
+  <p class="intro">In this activity, you'll explore one of philosophy's most vivid images of the human condition — Sisyphus, condemned to roll a boulder up a hill for eternity. Through Camus's absurdist lens, discover what this ancient myth reveals about meaning, struggle, and how we choose to face it.</p>
+  <hr class="divider" aria-hidden="true">
+
+  <!-- Animation -->
+  <div class="animation-wrap" role="img" aria-label="Animation of Sisyphus rolling a boulder up a hill, only for it to roll back down">
+    <div class="animation-label" aria-hidden="true">The eternal struggle</div>
+    <div class="scene">
+      <svg id="scene-svg" viewBox="0 0 780 160" xmlns="http://www.w3.org/2000/svg" width="100%" height="160" aria-hidden="true" style="display:block;">
+        <defs>
+          <clipPath id="sceneClip">
+            <rect x="0" y="0" width="780" height="160"/>
+          </clipPath>
+        </defs>
+
+        <!-- Sky gradient substitute (flat) -->
+        <rect x="0" y="0" width="780" height="160" fill="#e8f5f6"/>
+
+        <!-- Stars/dots far background -->
+        <circle cx="60" cy="20" r="1.2" fill="#b2dfe3" opacity="0.7"/>
+        <circle cx="150" cy="12" r="1" fill="#b2dfe3" opacity="0.6"/>
+        <circle cx="300" cy="18" r="1.5" fill="#b2dfe3" opacity="0.5"/>
+        <circle cx="500" cy="10" r="1" fill="#b2dfe3" opacity="0.6"/>
+        <circle cx="680" cy="22" r="1.2" fill="#b2dfe3" opacity="0.5"/>
+        <circle cx="730" cy="8" r="1" fill="#b2dfe3" opacity="0.7"/>
+
+        <!-- Hill shape -->
+        <path d="M0,155 L160,155 Q200,155 390,60 Q580,155 780,155 Z" fill="#0F7F86" opacity="0.18"/>
+        <path d="M0,155 L200,155 Q250,150 390,68 Q530,150 780,155 L780,160 L0,160 Z" fill="#054347" opacity="0.13"/>
+        <!-- Ground -->
+        <rect x="0" y="153" width="780" height="7" fill="#0F7F86" opacity="0.25"/>
+
+        <!-- Sisyphus figure group — animated along the hill path -->
+        <g id="sisyphus-group">
+          <!-- Body -->
+          <rect id="sis-body" x="-8" y="-28" width="10" height="16" rx="3" fill="#054347"/>
+          <!-- Head -->
+          <circle id="sis-head" cx="-3" cy="-34" r="6" fill="#6DC4B5"/>
+          <!-- Arms (pushing up toward boulder) -->
+          <line id="sis-arm1" x1="-8" y1="-22" x2="-18" y2="-30" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
+          <line id="sis-arm2" x1="2" y1="-22" x2="-10" y2="-32" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
+          <!-- Legs -->
+          <line id="sis-leg1" x1="-6" y1="-12" x2="-10" y2="0" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
+          <line id="sis-leg2" x1="-2" y1="-12" x2="2" y2="0" stroke="#054347" stroke-width="3" stroke-linecap="round"/>
+          <!-- Boulder -->
+          <circle id="boulder" cx="-22" cy="-36" r="12" fill="#0F7F86" opacity="0.85"/>
+          <circle cx="-22" cy="-36" r="12" fill="none" stroke="#054347" stroke-width="1.5" opacity="0.3"/>
+          <!-- Boulder texture lines -->
+          <line x1="-28" y1="-42" x2="-16" y2="-30" stroke="#054347" stroke-width="1" opacity="0.2" stroke-linecap="round"/>
+          <line x1="-30" y1="-34" x2="-22" y2="-46" stroke="#054347" stroke-width="1" opacity="0.15" stroke-linecap="round"/>
+        </g>
+
+        <!-- Sun (static) -->
+        <circle cx="700" cy="30" r="18" fill="#6DC4B5" opacity="0.55"/>
+        <circle cx="700" cy="30" r="13" fill="#e8f5f6" opacity="0.4"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <ul class="tab-list" role="tablist" aria-label="Sisyphus activity sections">
+      <li role="presentation">
+        <button class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-myth" id="tab-myth" tabindex="0">The Myth</button>
+      </li>
+      <li role="presentation">
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-camus" id="tab-camus" tabindex="-1">Camus &amp; Absurdism</button>
+      </li>
+      <li role="presentation">
+        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-apply" id="tab-apply" tabindex="-1">Apply It</button>
+      </li>
+    </ul>
+
+    <!-- Panel 1 -->
+    <div class="tab-panel" role="tabpanel" id="panel-myth" aria-labelledby="tab-myth" aria-hidden="false">
+      <h2>The myth of Sisyphus</h2>
+      <p>In Greek mythology, Sisyphus was the cunning king of Corinth — a man who twice cheated death itself. He tricked Persephone to escape the underworld and chained Thanatos (Death) so that no mortal could die. For these transgressions against the natural order, the gods of Olympus devised a fitting punishment.</p>
+      <p>Sisyphus was condemned to Tartarus, the deepest region of the underworld, and given a single eternal task: to roll an enormous boulder up a steep hill. Each time he nears the summit, the boulder escapes his grasp and rolls back to the bottom. He descends. He begins again. Forever.</p>
+      <div class="callout">
+        "The gods had thought that there was no more dreadful punishment than futile and hopeless labor."<br>
+        <span style="font-style: normal; font-size: 13px; opacity: 0.8;">— Albert Camus, <em>The Myth of Sisyphus</em> (1942)</span>
+      </div>
+      <p>For centuries, the myth was read as a cautionary tale of hubris and divine punishment — a symbol of futility. But in 1942, Albert Camus would turn this reading on its head entirely.</p>
+    </div>
+
+    <!-- Panel 2 -->
+    <div class="tab-panel" role="tabpanel" id="panel-camus" aria-labelledby="tab-camus" aria-hidden="true">
+      <h2>Camus and the absurd</h2>
+      <p>Albert Camus (1913–1960) used the myth of Sisyphus as the central image in his 1942 philosophical essay of the same name. For Camus, the story is not about punishment — it is about the fundamental human condition he called <strong>the Absurd</strong>.</p>
+      <p>The Absurd, in Camus's philosophy, arises from the collision between two forces: the human desire for meaning, clarity, and purpose, and the universe's profound, indifferent silence. We crave answers; the world offers none. We seek unity; we find chaos. This tension — not nihilism, but the confrontation itself — is the absurd.</p>
+      <div class="callout">
+        Camus identified three possible responses to the absurd: physical suicide, philosophical suicide (leaping to faith or ideology), and <strong>revolt</strong> — choosing to live fully within the tension without resolving it.
+      </div>
+      <p>Sisyphus, Camus argues, represents the ideal absurd hero. He knows his fate completely. He does not hope. He does not despair. He pushes the boulder because the struggle itself is enough. The moment of descent — walking back down the hill, fully conscious of his situation — is the moment of freedom.</p>
+      <p>Camus's most radical claim: <em>"One must imagine Sisyphus happy."</em> Not because his situation has changed, but because he has claimed ownership of it.</p>
+    </div>
+
+    <!-- Panel 3 -->
+    <div class="tab-panel" role="tabpanel" id="panel-apply" aria-labelledby="tab-apply" aria-hidden="true">
+      <h2>Apply it to your life</h2>
+      <p>Camus wrote the essay during World War II, in the shadow of occupation, mass death, and political collapse. He was not writing abstractly — he was asking a real question: <em>given that life offers no ultimate meaning, is it still worth living?</em></p>
+      <p>His answer was yes — but not because meaning will eventually be found. Rather, we create meaning through engagement, revolt, and passion. The absurd hero does not escape suffering; they transform their relationship to it.</p>
+      <p>Consider where the absurd shows up in modern life:</p>
+      <ul style="margin: 0.5rem 0 1rem 1.5rem; color: #1a1a1a; font-size: 15px; line-height: 2;">
+        <li>Work that feels repetitive or without larger purpose</li>
+        <li>Relationships that require ongoing effort with no guaranteed outcome</li>
+        <li>Creative or intellectual pursuits where the goal is always just out of reach</li>
+        <li>Caring for others in systems that seem indifferent to that care</li>
+      </ul>
+      <p>Camus does not ask you to pretend these things are easy. He asks whether — fully aware of the difficulty — you can still say yes to the effort. The boulder is always there. The question is how you carry it.</p>
+      <p>Below, you'll find a philosophical reflection scenario to explore your own response to the absurd.</p>
+    </div>
+  </div>
+
+  <!-- Scenario -->
+  <div class="scenario-section" aria-labelledby="scenario-heading">
+    <div class="scenario-label" aria-hidden="true">Philosophical reflection</div>
+    <div class="scenario-title" id="scenario-heading">You are Sisyphus — now what?</div>
+    <p class="scenario-prompt">You have reached the summit again. The boulder escapes your hands and tumbles back to the base of the hill. You stand at the top, watching it go. You will descend. You will push again. You know this with absolute certainty.<br><br>In this moment of descent, fully conscious of your fate — <strong>which response resonates most with how you understand a meaningful life?</strong></p>
+    <div class="scenario-choices" role="group" aria-labelledby="scenario-heading">
+      <button class="choice-btn" data-choice="a" onclick="chooseResponse('a')">
+        <strong>The boulder is everything.</strong> The struggle itself gives the moment weight. I will descend slowly, feeling each step, and begin again with full attention.
+      </button>
+      <button class="choice-btn" data-choice="b" onclick="chooseResponse('b')">
+        <strong>I find meaning in defiance.</strong> The gods want me to suffer. Instead, I will refuse to let this break me. My refusal is the only freedom I have.
+      </button>
+      <button class="choice-btn" data-choice="c" onclick="chooseResponse('c')">
+        <strong>I look for beauty in the descent.</strong> The view from the summit, the feel of the path beneath my feet — these are mine. The goal was never the top of the hill.
+      </button>
+      <button class="choice-btn" data-choice="d" onclick="chooseResponse('d')">
+        <strong>This is meaningless.</strong> Without a final outcome, none of this effort matters. I cannot find a reason to continue.
+      </button>
+    </div>
+
+    <div class="feedback-box response-a" id="feedback-a" role="alert">
+      <div class="feedback-title">The fully engaged life</div>
+      This response aligns closely with what Camus called <em>passion</em> — one of the three pillars of absurd living. For Camus, immersing yourself in the present moment of the struggle, with full awareness and no illusion of a final reward, is exactly what it means to live absurdly. Sisyphus is not distracted. He is completely here. That complete presence is not a consolation — it is the thing itself.
+    </div>
+    <div class="feedback-box response-b" id="feedback-b" role="alert">
+      <div class="feedback-title">Revolt as freedom</div>
+      This is Camus's concept of <em>revolt</em> — the refusal to accept the absurd passively. Camus sees this defiance not as bitterness, but as a kind of freedom. The absurd hero does not submit and does not despair. The act of continuing — consciously, defiantly — in the face of a fate that cannot be changed is where dignity lives. Your refusal is not defeat; it is the terms of your freedom.
+    </div>
+    <div class="feedback-box response-c" id="feedback-c" role="alert">
+      <div class="feedback-title">The joy of the journey</div>
+      This echoes Camus's idea of <em>freedom</em> — recognizing that when the horizon of ultimate meaning is removed, every smaller experience becomes more vivid, more fully yours. Without an eternal destination, the path itself matters. Sisyphus owns the hill. The view, the physical struggle, the rhythm of his steps — no one can take these from him. To find beauty in the descent is not escapism; it is a radical act of presence.
+    </div>
+    <div class="feedback-box response-d" id="feedback-d" role="alert">
+      <div class="feedback-title">The nihilist response — and Camus's answer</div>
+      This is the response Camus expected many readers to have — and the one he directly challenges. He calls this position <em>philosophical suicide</em>: concluding that because no ultimate meaning exists, nothing has value. Camus agrees that no cosmic meaning exists. But he argues this does not make life valueless — it makes our own engagement with life the source of value. The absence of a predetermined answer is not an ending; it is an opening.
+    </div>
+
+    <button class="reset-btn" id="reset-btn" onclick="resetScenario()">Try another response</button>
+  </div>
+
+</main>
+
+<footer role="contentinfo">
+  <div class="footer-copy">&copy; <span id="yr"></span> USG eCampus &middot; University System of Georgia &middot; All rights reserved</div>
+  <div class="footer-updated">Last updated: May 26, 2026</div>
+</footer>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ── Tab logic ── */
+  const tabs = document.querySelectorAll('[role="tab"]');
+  const panels = document.querySelectorAll('[role="tabpanel"]');
+
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function() { activateTab(tab); });
+    tab.addEventListener('keydown', function(e) {
+      const tabArray = Array.from(tabs);
+      const idx = tabArray.indexOf(tab);
+      if (e.key === 'ArrowRight') { e.preventDefault(); activateTab(tabArray[(idx + 1) % tabs.length]); }
+      if (e.key === 'ArrowLeft')  { e.preventDefault(); activateTab(tabArray[(idx - 1 + tabs.length) % tabs.length]); }
+      if (e.key === 'Home') { e.preventDefault(); activateTab(tabArray[0]); }
+      if (e.key === 'End')  { e.preventDefault(); activateTab(tabArray[tabs.length - 1]); }
+    });
+  });
+
+  function activateTab(tab) {
+    tabs.forEach(function(t) { t.setAttribute('aria-selected', 'false'); t.tabIndex = -1; });
+    panels.forEach(function(p) { p.setAttribute('aria-hidden', 'true'); });
+    tab.setAttribute('aria-selected', 'true');
+    tab.tabIndex = 0;
+    tab.focus();
+    document.getElementById(tab.getAttribute('aria-controls')).setAttribute('aria-hidden', 'false');
+  }
+
+  /* ── Scenario logic ── */
+  function chooseResponse(choice) {
+    document.querySelectorAll('.choice-btn').forEach(function(btn) {
+      btn.disabled = true;
+      btn.classList.remove('selected');
+    });
+    document.querySelector('[data-choice="' + choice + '"]').classList.add('selected');
+    document.querySelectorAll('.feedback-box').forEach(function(fb) { fb.classList.remove('visible'); });
+    document.getElementById('feedback-' + choice).classList.add('visible');
+    document.getElementById('reset-btn').classList.add('visible');
+  }
+
+  function resetScenario() {
+    document.querySelectorAll('.choice-btn').forEach(function(btn) {
+      btn.disabled = false;
+      btn.classList.remove('selected');
+    });
+    document.querySelectorAll('.feedback-box').forEach(function(fb) { fb.classList.remove('visible'); });
+    document.getElementById('reset-btn').classList.remove('visible');
+  }
+
+  /* ── Sisyphus animation ── */
+  (function() {
+    var svg = document.getElementById('scene-svg');
+    var group = document.getElementById('sisyphus-group');
+    var W = 780, hillPeakX = 390, hillPeakY = 60;
+
+    // Hill path: from bottom-left (x=160,y=155) up to peak (390,60) then down to (620,155)
+    // We animate Sisyphus along the ascending left side
+    var startX = 160, startY = 155;
+    var endX = 390, endY = 60;
+
+    var t = 0;
+    var direction = 1; // 1 = ascending, -1 = descending
+    var speed = 0.003;
+    var pauseTimer = 0;
+    var pausing = false;
+
+    function hillY(x) {
+      // Quadratic hill: passes through (160,155), (390,60), (620,155)
+      // y = a(x-390)^2 + 60
+      var a = (155 - 60) / Math.pow(160 - 390, 2);
+      return a * Math.pow(x - 390, 2) + 60;
+    }
+
+    function hillSlope(x) {
+      var a = (155 - 60) / Math.pow(160 - 390, 2);
+      return 2 * a * (x - 390); // dy/dx
+    }
+
+    function animate() {
+      if (pausing) {
+        pauseTimer--;
+        if (pauseTimer <= 0) { pausing = false; direction = -1; }
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      t += speed * direction;
+
+      if (t >= 1) {
+        t = 1;
+        pausing = true;
+        pauseTimer = 60;
+        requestAnimationFrame(animate);
+        return;
+      }
+      if (t <= 0) {
+        t = 0;
+        direction = 1;
+      }
+
+      // x goes from 185 (near base) to 375 (near summit)
+      var x = 185 + t * (375 - 185);
+      var y = hillY(x);
+      var slope = hillSlope(x);
+      var angle = Math.atan(slope) * (180 / Math.PI);
+
+      group.setAttribute('transform', 'translate(' + x + ',' + y + ') rotate(' + angle + ')');
+
+      // Flip figure slightly on descent
+      if (direction === -1) {
+        group.setAttribute('transform', 'translate(' + x + ',' + y + ') rotate(' + angle + ') scale(-1,1)');
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    group.setAttribute('transform', 'translate(185,155)');
+    requestAnimationFrame(animate);
+  })();
+</script>
+
+</body>
+</html>
